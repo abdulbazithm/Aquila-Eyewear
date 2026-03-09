@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+
+# Database
+db.sqlite3
+
+# Virtual environment
+venv/
+env/
+aq/
+
+# Media uploads (optional)
+media/uploads/
+media/results/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# VS Code
+.vscode/
