@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2 class="mb-4">My Profile</h2>
+
+
+<div class="row">
+
+<!-- User Info -->
+<div class="col-md-6">
+
+<div class="card shadow-sm p-4 mb-4">
+
+<h4>User Information</h4>
+
+<p><strong>Username:</strong> {{ user.username }}</p>
+
+<p><strong>Email:</strong> {{ user.email }}</p>
+
+<hr>
+
+<form method="POST">
+
+{% csrf_token %}
+
+{{ form.as_p }}
+
+<button class="btn btn-dark">Update Profile</button>
+
+</form>
+
+</div>
+
+</div>
+
+
+<!-- Addresses -->
+<div class="col-md-6">
+
+<div class="card shadow-sm p-4">
+
+<h4>Saved Addresses</h4>
+
+{% for address in addresses %}
+
+<div class="border rounded p-3 mb-3">
+
+<strong>{{ address.label|title }}</strong>
+
+<p>{{ address.address_line }}</p>
+
+<p>{{ address.city }}, {{ address.state }}</p>
+
+<p>Pincode: {{ address.pincode }}</p>
+
+<p>Phone: {{ address.phone }}</p>
+
+<a class="btn btn-sm btn-outline-dark me-2" href="{% url 'edit_address' address.id %}">
+Edit
+</a>
+
+<a class="btn btn-sm btn-outline-danger" href="{% url 'delete_address' address.id %}">
+Delete
+</a>
+
+</div>
+
+{% empty %}
+
+<p class="text-muted">No address added yet.</p>
+
+{% endfor %}
+
+<a class="btn btn-dark mt-2" href="{% url 'add_address' %}">
+Add New Address
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+<a class="btn btn-outline-secondary mt-4" href="/">
+Back to Home
+</a>
+
+{% endblock %}

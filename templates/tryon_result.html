@@ -1,0 +1,262 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2 class="mb-4">Virtual Try-On Result</h2>
+
+<a class="btn btn-outline-secondary mb-4" href="{% url 'home' %}">
+Home
+</a>
+
+
+<div class="row">
+
+<!-- LEFT SIDE : IMAGES -->
+<div class="col-md-7">
+
+<div class="row">
+
+<div class="col-md-6 text-center">
+
+<div class="card shadow-sm p-3">
+
+<h5>Original</h5>
+
+<img src="{{ original }}"
+id="originalImage"
+class="rounded"
+style="width:260px;">
+
+</div>
+
+</div>
+
+
+<div class="col-md-6 text-center">
+
+<div class="card shadow-sm p-3">
+
+<h5>With Glasses</h5>
+
+<div style="position:relative; display:inline-block">
+
+<img id="faceImage"
+src="{{ original }}"
+class="rounded"
+style="width:260px;">
+
+<img id="glassOverlay"
+src="{{ frame }}"
+style="
+position:absolute;
+top:140px;
+left:120px;
+width:200px;
+pointer-events:none;
+">
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- RIGHT SIDE : CONTROLS -->
+<div class="col-md-5">
+
+<div class="card shadow-sm p-4">
+
+<h4 class="text-center mb-4">Adjust Glasses</h4>
+
+<!-- Move Controls -->
+<h6 class="text-center mb-3">Move Position</h6>
+
+<div class="text-center mb-2">
+<button class="btn btn-outline-dark btn-sm" onclick="moveUp()">⬆ Up</button>
+</div>
+
+<div class="text-center mb-2">
+<button class="btn btn-outline-dark btn-sm me-2" onclick="moveLeft()">⬅ Left</button>
+<button class="btn btn-outline-dark btn-sm" onclick="moveRight()">➡ Right</button>
+</div>
+
+<div class="text-center mb-4">
+<button class="btn btn-outline-dark btn-sm" onclick="moveDown()">⬇ Down</button>
+</div>
+
+
+<!-- Size Controls -->
+<h6 class="text-center mb-3">Adjust Size</h6>
+
+<div class="text-center">
+
+<button class="btn btn-outline-dark btn-sm me-2" onclick="increaseSize()">
+➕ Bigger
+</button>
+
+<button class="btn btn-outline-dark btn-sm" onclick="decreaseSize()">
+➖ Smaller
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ACTION BUTTONS BELOW IMAGES -->
+
+<div class="text-center mt-4">
+
+<button class="btn btn-success me-3" onclick="downloadImage()">
+Download Result
+</button>
+
+<a href="/tryon/?product_id={{ product.id }}">
+<button class="btn btn-danger me-3">
+Try Again
+</button>
+</a>
+
+<button onclick="resetPosition()" class="btn btn-warning">
+Reset Position
+</button>
+
+</div>
+
+
+<br>
+
+
+<!-- OTHER FRAMES -->
+<div class="card shadow-sm p-4">
+
+<h4 class="mb-3">Try Other Frames</h4>
+
+<div class="d-flex flex-wrap gap-3">
+
+{% for p in products %}
+
+<img src="{{ p.frame_image.url }}"
+width="80"
+class="rounded border p-2"
+style="cursor:pointer"
+onclick="changeFrame('{{ p.frame_image.url }}')">
+
+{% endfor %}
+
+</div>
+
+</div>
+
+
+<script>
+
+let glasses = document.getElementById("glassOverlay");
+let face = document.getElementById("faceImage");
+
+let topPos = 140;
+let leftPos = 120;
+let size = 200;
+
+function resetPosition(){
+
+topPos = 140;
+leftPos = 120;
+size = 100;
+
+glasses.style.top = topPos + "px";
+glasses.style.left = leftPos + "px";
+glasses.style.width = size + "px";
+
+}
+
+function moveUp(){
+topPos -= 5;
+glasses.style.top = topPos + "px";
+}
+
+function moveDown(){
+topPos += 5;
+glasses.style.top = topPos + "px";
+}
+
+function moveLeft(){
+leftPos -= 5;
+glasses.style.left = leftPos + "px";
+}
+
+function moveRight(){
+leftPos += 5;
+glasses.style.left = leftPos + "px";
+}
+
+function changeFrame(frameUrl){
+glasses.src = frameUrl;
+}
+
+function increaseSize(){
+size += 10;
+glasses.style.width = size + "px";
+}
+
+function decreaseSize(){
+if(size > 50){
+size -= 10;
+glasses.style.width = size + "px";
+}
+}
+
+function downloadImage(){
+
+const canvas = document.createElement("canvas");
+const ctx = canvas.getContext("2d");
+
+const img = new Image();
+const frame = new Image();
+
+img.src = face.src;
+frame.src = glasses.src;
+
+img.onload = function(){
+
+canvas.width = img.width;
+canvas.height = img.height;
+
+ctx.drawImage(img, 0, 0);
+
+const scaleX = img.width / face.width;
+const scaleY = img.height / face.height;
+
+const glassWidth = glasses.width * scaleX;
+const glassHeight = glasses.height * scaleY;
+
+const x = leftPos * scaleX;
+const y = topPos * scaleY;
+
+frame.onload = function(){
+
+ctx.drawImage(frame, x, y, glassWidth, glassHeight);
+
+const link = document.createElement("a");
+link.download = "aquila_tryon.png";
+link.href = canvas.toDataURL();
+link.click();
+
+}
+
+}
+
+}
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="row mt-4">
+
+<!-- Product Image -->
+
+<div class="col-md-6 text-center">
+
+<img src="{{ product.image.url }}"
+class="img-fluid rounded shadow-sm"
+style="max-height:400px;">
+
+</div>
+
+
+<!-- Product Info -->
+
+<div class="col-md-6">
+
+<h2>{{ product.name }}</h2>
+
+<p class="text-muted">Type: {{ product.model_type }}</p>
+
+<h4 class="mb-3">₹{{ product.price }}</h4>
+
+<p>{{ product.description }}</p>
+
+
+<div class="mt-4">
+
+{% if user.is_authenticated %}
+
+<a href="{% url 'add_to_cart' product.id %}">
+<button class="btn btn-dark me-2">
+Add to Cart
+</button>
+</a>
+
+{% else %}
+
+<a href="{% url 'login' %}?next={% url 'product_detail' product.id %}">
+<button class="btn btn-dark me-2">
+Login to Add to Cart
+</button>
+</a>
+
+{% endif %}
+
+
+<a href="/tryon/?product_id={{ product.id }}">
+<button class="btn btn-outline-dark">
+Try This Frame
+</button>
+</a>
+
+</div>
+
+
+<div class="mt-4">
+
+<a class="btn btn-outline-secondary" href="/">
+Back to Products
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}

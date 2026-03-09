@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2 class="mb-3">Virtual Try-On</h2>
+
+<p class="text-muted">Upload your photo or try using webcam</p>
+
+<div class="row">
+
+<!-- Upload Section -->
+
+<div class="col-md-6">
+
+<div class="card shadow-sm p-4 mb-4">
+
+<h5 class="mb-3">Upload Photo</h5>
+
+<form id="uploadForm" method="POST" enctype="multipart/form-data">
+{% csrf_token %}
+
+<input class="form-control" type="file"
+name="photo"
+id="photoInput"
+accept="image/*">
+
+<br>
+
+<button class="btn btn-dark"
+type="submit"
+id="resultBtn"
+disabled>
+
+Get Result
+
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+
+<!-- Webcam Section -->
+
+<div class="col-md-6">
+
+<div class="card shadow-sm p-4">
+
+<h5 class="mb-3">Use Webcam</h5>
+
+<button class="btn btn-outline-dark mb-3"
+onclick="startCamera()">
+
+Start Camera
+
+</button>
+
+<br>
+
+<video id="video"
+width="320"
+autoplay
+style="display:none;"
+class="rounded shadow-sm">
+</video>
+
+<br><br>
+
+<button class="btn btn-dark"
+onclick="capture()"
+style="display:none;"
+id="captureBtn">
+
+Capture Photo
+
+</button>
+
+<canvas id="canvas" style="display:none;"></canvas>
+
+</div>
+
+</div>
+
+</div>
+
+
+<script>
+
+let video = document.getElementById("video");
+let captureBtn = document.getElementById("captureBtn");
+
+let photoInput = document.getElementById("photoInput");
+let resultBtn = document.getElementById("resultBtn");
+
+/* Enable button only when image selected */
+
+photoInput.addEventListener("change", function(){
+
+    if(photoInput.files.length > 0){
+        resultBtn.disabled = false;
+    } else {
+        resultBtn.disabled = true;
+    }
+
+});
+
+/* Start Webcam */
+
+function startCamera(){
+
+    navigator.mediaDevices.getUserMedia({ video: true })
+    .then(stream => {
+
+        video.style.display = "block";
+        captureBtn.style.display = "inline";
+
+        video.srcObject = stream;
+
+    });
+
+}
+
+/* Capture Webcam Photo */
+
+function capture(){
+
+    let canvas = document.getElementById("canvas");
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    let ctx = canvas.getContext("2d");
+
+    ctx.drawImage(video, 0, 0);
+
+    canvas.toBlob(function(blob){
+
+        let formData = new FormData();
+
+        formData.append("photo", blob, "webcam.jpg");
+
+        fetch(window.location.href, {
+            method: "POST",
+            body: formData,
+            headers: {
+                "X-CSRFToken": "{{ csrf_token }}"
+            }
+        })
+        .then(response => response.text())
+        .then(html => {
+            document.open();
+            document.write(html);
+            document.close();
+        });
+
+    });
+
+}
+
+</script>
+
+{% endblock %}

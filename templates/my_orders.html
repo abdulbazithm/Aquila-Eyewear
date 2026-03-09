@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2 class="mb-4">My Orders</h2>
+
+<a class="btn btn-outline-secondary mb-3" href="{% url 'home' %}">
+Back to Home
+</a>
+
+{% for order in orders %}
+
+<div class="card shadow-sm mb-3 p-3">
+
+<div class="row align-items-center">
+
+<!-- Product Preview Image -->
+<div class="col-md-2 text-center">
+
+{% for item in order.orderitem_set.all %}
+    {% if forloop.first %}
+        <img src="{{ item.product.image.url }}"
+        class="img-fluid rounded"
+        style="max-height:80px; object-fit:contain;">
+    {% endif %}
+{% endfor %}
+
+</div>
+
+<!-- Order Info -->
+<div class="col-md-6">
+
+<p class="mb-1"><strong>Order ID:</strong> {{ order.id }}</p>
+
+<p class="mb-1 text-muted">
+Date: {{ order.created_at }}
+</p>
+
+<p class="mb-0">
+Status:
+<span class="badge bg-dark">
+{{ order.status }}
+</span>
+</p>
+
+</div>
+
+<!-- Total -->
+<div class="col-md-2">
+
+<strong>Total</strong>
+<p>₹{{ order.total_amount }}</p>
+
+</div>
+
+<!-- View Details -->
+<div class="col-md-2">
+
+<a class="btn btn-dark btn-sm"
+href="{% url 'order_detail' order.id %}">
+View Details
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+{% empty %}
+
+<div class="alert alert-info">
+You have not placed any orders yet.
+</div>
+
+{% endfor %}
+
+{% endblock %}

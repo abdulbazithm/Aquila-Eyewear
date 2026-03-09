@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+
+<div class="col-md-6">
+
+<div class="card shadow-sm p-4 mt-4">
+
+<h3 class="mb-4 text-center">Address</h3>
+
+<form method="POST">
+
+{% csrf_token %}
+
+{{ form.as_p }}
+
+<div class="d-grid mt-3">
+<button class="btn btn-dark" type="submit">
+Save Address
+</button>
+</div>
+
+</form>
+
+<div class="text-center mt-3">
+
+<a class="btn btn-outline-secondary" href="{% url 'profile' %}">
+Back to Profile
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+{% endblock %}

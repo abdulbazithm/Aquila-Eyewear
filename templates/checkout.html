@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h3 class="mb-4">Select Address</h3>
+
+{% if addresses %}
+
+<form method="POST" action="{% url 'place_order' %}">
+
+{% csrf_token %}
+
+<div class="row">
+
+{% for address in addresses %}
+
+<div class="col-md-6 mb-3">
+
+<div class="card p-3 shadow-sm">
+
+<label>
+
+<input type="radio" name="address" value="{{ address.id }}" required>
+
+<strong class="ms-2">{{ address.label }}</strong>
+
+</label>
+
+<p class="mt-2 mb-1">
+{{ address.address_line }}
+</p>
+
+<p class="text-muted">
+{{ address.city }}
+</p>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+<button class="btn btn-dark mt-3" type="submit">
+Place Order
+</button>
+
+</form>
+
+{% else %}
+
+<div class="alert alert-warning">
+No address added yet.
+</div>
+
+<a class="btn btn-dark me-2" href="{% url 'add_address' %}">
+Add Address
+</a>
+
+<a class="btn btn-outline-secondary" href="{% url 'profile' %}">
+Go to Profile
+</a>
+
+{% endif %}
+
+{% endblock %}
